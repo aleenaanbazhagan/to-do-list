@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster - Add Task</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">TaskMaster</div>
+        <div class="nav-links">
+            <a href="home.html" class="btn-secondary">Back to Home</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h1>Add New Task</h1>
+            <form id="addTaskForm">
+                <div class="form-group">
+                    <label for="title">Task Title</label>
+                    <input type="text" id="title" required placeholder="Enter task title">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4" placeholder="Enter task description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Add Task</button>
+                    <a href="home.html" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser') || 'null');
+        }
+
+        function getTasks() {
+            return JSON.parse(localStorage.getItem('tasks') || '[]');
+        }
+
+        function saveTasks(tasks) {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function showMessage(message, type) {
+            const existing = document.getElementById('message');
+            if (existing) existing.remove();
+            
+            const msg = document.createElement('div');
+            msg.id = 'message';
+            msg.className = type;
+            msg.textContent = message;
+            msg.style.cssText = 'position:fixed;top:20px;right:20px;padding:15px 25px;border-radius:8px;color:white;font-weight:500;z-index:1000;';
+            msg.style.background = type === 'success' ? '#2ecc71' : '#e74c3c';
+            document.body.appendChild(msg);
+            
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        if (!getCurrentUser()) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('addTaskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            var title = document.getElementById('title').value;
+            var description = document.getElementById('description').value;
+            var dueDate = document.getElementById('dueDate').value;
+            var priority = document.getElementById('priority').value;
+            
+            var task = {
+                title: title,
+                description: description,
+                dueDate: dueDate,
+                priority: priority,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            var tasks = getTasks();
+            tasks.unshift(task);
+            saveTasks(tasks);
+            
+            showMessage('Task added successfully!', 'success');
+            setTimeout(function() {
+                window.location.href = 'home.html';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

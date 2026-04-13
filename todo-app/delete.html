@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster - Delete Tasks</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">TaskMaster</div>
+        <div class="nav-links">
+            <a href="home.html" class="btn-secondary">Back to Home</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h1>Delete Tasks</h1>
+
+            <div id="taskList" class="task-list"></div>
+
+            <div id="deleteActions" style="margin-top: 30px; text-align: center;"></div>
+        </div>
+    </div>
+
+    <script>
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser') || 'null');
+        }
+
+        function getTasks() {
+            return JSON.parse(localStorage.getItem('tasks') || '[]');
+        }
+
+        function saveTasks(tasks) {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            var date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function showMessage(message, type) {
+            var existing = document.getElementById('message');
+            if (existing) existing.remove();
+            
+            var msg = document.createElement('div');
+            msg.id = 'message';
+            msg.className = type;
+            msg.textContent = message;
+            msg.style.cssText = 'position:fixed;top:20px;right:20px;padding:15px 25px;border-radius:8px;color:white;font-weight:500;z-index:1000;';
+            msg.style.background = type === 'success' ? '#2ecc71' : '#e74c3c';
+            document.body.appendChild(msg);
+            
+            setTimeout(function() { msg.remove(); }, 3000);
+        }
+
+        function renderTasks() {
+            var tasks = getTasks();
+            var taskList = document.getElementById('taskList');
+            var deleteActions = document.getElementById('deleteActions');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<div class="empty-state"><h3>No tasks to delete</h3><p>All tasks cleared!</p></div>';
+                deleteActions.innerHTML = '';
+                return;
+            }
+            
+            taskList.innerHTML = tasks.map(function(task, index) {
+                return '<div class="task-item">' +
+                    '<div class="task-content">' +
+                    '<div class="task-title">' + task.title + '</div>' +
+                    (task.description ? '<div class="task-description">' + task.description + '</div>' : '') +
+                    '<div class="task-meta">' +
+                    '<span class="priority-badge priority-' + task.priority + '">' + task.priority.toUpperCase() + '</span>' +
+                    (task.dueDate ? '<span>Due: ' + formatDate(task.dueDate) + '</span>' : '') +
+                    '</div></div>' +
+                    '<div class="task-actions">' +
+                    '<button class="btn-delete" onclick="deleteTask(' + index + ')">Delete</button>' +
+                    '</div></div>';
+            }).join('');
+            
+            deleteActions.innerHTML = '<p style="margin-bottom:15px;color:#666;">' + tasks.length + ' task(s)</p>' +
+                '<button class="btn-delete" onclick="deleteAllTasks()">Delete All Tasks</button>';
+        }
+
+        function deleteTask(index) {
+            var tasks = getTasks();
+            var task = tasks[index];
+            
+            if (confirm('Delete "' + task.title + '"?')) {
+                tasks.splice(index, 1);
+                saveTasks(tasks);
+                renderTasks();
+                showMessage('Task deleted', 'success');
+            }
+        }
+
+        function deleteAllTasks() {
+            var tasks = getTasks();
+            
+            if (tasks.length === 0) {
+                showMessage('No tasks to delete', 'error');
+                return;
+            }
+            
+            if (confirm('Delete all ' + tasks.length + ' task(s)?')) {
+                saveTasks([]);
+                renderTasks();
+                showMessage('All tasks deleted', 'success');
+            }
+        }
+
+        if (!getCurrentUser()) {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTasks();
+        });
+    </script>
+</body>
+</html>

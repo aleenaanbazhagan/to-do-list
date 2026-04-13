@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster - Register</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1>TaskMaster</h1>
+            <h2>Create Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required minlength="6" placeholder="At least 6 characters">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+                </div>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users') || '[]');
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser') || 'null');
+        }
+
+        function showMessage(message, type) {
+            const existing = document.getElementById('message');
+            if (existing) existing.remove();
+            
+            const msg = document.createElement('div');
+            msg.id = 'message';
+            msg.className = type;
+            msg.textContent = message;
+            msg.style.cssText = 'position:fixed;top:20px;right:20px;padding:15px 25px;border-radius:8px;color:white;font-weight:500;z-index:1000;';
+            msg.style.background = type === 'success' ? '#2ecc71' : '#e74c3c';
+            document.body.appendChild(msg);
+            
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        if (getCurrentUser()) {
+            window.location.href = './home.html';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = this.querySelector('#name').value.trim();
+            const email = this.querySelector('#email').value.trim().toLowerCase();
+            const password = this.querySelector('#password').value;
+            const confirmPassword = this.querySelector('#confirmPassword').value;
+            
+            if (!name || !email || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return;
+            }
+            
+            const users = getUsers();
+            
+            if (users.find(u => u.email.toLowerCase() === email)) {
+                showMessage('Email already registered', 'error');
+                return;
+            }
+            
+            const newUser = { 
+                name: name, 
+                email: email, 
+                password: password 
+            };
+            
+            users.push(newUser);
+            saveUsers(users);
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            
+            showMessage('Registration successful! Redirecting...', 'success');
+            setTimeout(function() {
+                window.location.href = './home.html';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
